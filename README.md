@@ -2,7 +2,7 @@
 
 **Austrian Sign Language (ÖGS) to text, on-device.** SignPath watches a signer through the phone camera and turns signs into German text in near real time, entirely in the browser. Every reading comes with a probability, alternatives are one tap away, and signer profiles learn from corrections.
 
-**[Project page and live demo →](https://raphaelbecherer.github.io/SignPath/)** · Research prototype · App UI in German
+**[Project page and live demo →](https://raphaelbecherer.github.io/SignPath/)** · Research prototype · App UI in German · [MIT License](LICENSE)
 
 - Hand and body tracking with MediaPipe, running locally; no video leaves the device
 - Sign features parsed from the [LedaSila](https://www.ledasila.at) lexicon (2,775 signs from Upper Austria, 621 with a phonological description)
@@ -64,6 +64,10 @@ python scraper/export_web.py
 ```
 
 `data/oo_sids.txt` ist eine Liste von LedaSila-Gebärdennummern, eine pro Zeile. Bitte die Server von LedaSila schonend behandeln.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind MediaPipe (Apache 2.0) und die LedaSila-Gebärdendaten, die eigenen Bedingungen unterliegen.
 
 ## Fremdkomponenten
 
