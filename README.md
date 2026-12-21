@@ -67,7 +67,7 @@ python scraper/export_web.py
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind MediaPipe (Apache 2.0) und die LedaSila-Gebärdendaten, die eigenen Bedingungen unterliegen.
+Der Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind MediaPipe (Apache 2.0) und die LedaSila-Gebärdendaten, die eigenen Bedingungen unterliegen (siehe [NOTICE.md](NOTICE.md)).
 
 ## Fremdkomponenten
 

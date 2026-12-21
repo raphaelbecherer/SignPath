@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Not covered by this license:
-
-- web/vendor/mediapipe/ and web/models/: MediaPipe (Google), Apache License 2.0,
-  see web/vendor/mediapipe/LICENSE.
-- Sign data from LedaSila (web/tests/fixtures/signs-17.json and anything produced
-  by scraper/): Zentrum für Gebärdensprache und Hörbehindertenkommunikation,
-  Universität Klagenfurt, under its own Creative Commons terms.
