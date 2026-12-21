@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SignPath">
+  <title>SignPath</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+</head>
+<body>
+  <!-- Eigene SVG-Icons, Strichstärke 2 passend zum Text -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10.5l6-3.5v10l-6-3.5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.5c2.2.3 3.6 2 4 4.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+  </svg>
+
+  <div class="app" id="app" data-tab="translate">
+    <!-- Übersetzen -->
+    <section class="view translate" id="view-translate" aria-label="Übersetzen">
+      <div class="stage">
+        <div class="fallback" id="fallback"></div>
+        <video id="video" playsinline muted aria-label="Kamerabild"></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+      </div>
+      <div class="scrim"></div>
+      <div class="translate-ui">
+        <div class="topbar">
+          <button class="chip glass" id="profileBtn" aria-haspopup="dialog">
+            <svg class="icon"><use href="#i-person"/></svg><span id="profileName">Standard</span>
+          </button>
+          <span class="spacer"></span>
+          <span class="chip glass status" id="status" role="status"><span class="dot" id="statusDot"></span><span id="statusText">Bereit</span></span>
+          <button class="glass-circle" id="sourceBtn" aria-label="Quelle wählen" aria-haspopup="dialog">
+            <svg class="icon"><use href="#i-camera"/></svg>
+          </button>
+        </div>
+        <div class="brand" id="brand">
+          <h1>SIGNPATH</h1>
+          <p>Gebärden live in Text</p>
+        </div>
+
+        <article class="card" aria-labelledby="cardTitle">
+          <div class="card-head">
+            <span id="cardIcon"><svg class="icon"><use href="#i-bubble"/></svg></span>
+            <span id="cardTitle">Transkript</span>
+            <span class="spacer"></span>
+            <span class="uncertain-note" id="uncertainNote" hidden>
+              <svg class="icon" style="color:#ff9f0a"><use href="#i-question"/></svg> unsicher
+            </span>
+          </div>
+          <p class="empty" id="emptyText">Tippe auf „Übersetzen“ und gebärde in die Kamera.</p>
+          <div class="words" id="words" aria-live="polite"></div>
+          <div id="sentenceBlock" hidden>
+            <div class="divider"></div>
+            <button class="sentence" id="sentenceBtn" aria-haspopup="dialog">
+              <span id="sentenceText"></span>
+              <svg class="icon"><use href="#i-list"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <div class="controls">
+          <button class="btn-prominent" id="startBtn">
+            <svg class="icon"><use href="#i-play"/></svg><span>Übersetzen</span>
+          </button>
+          <button class="glass-circle large" id="clearBtn" aria-label="Transkript leeren" disabled>
+            <svg class="icon"><use href="#i-reset"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verlauf -->
+    <section class="view list-view" id="view-history" aria-label="Verlauf" hidden>
+      <h1 class="large-title">Verlauf</h1>
+      <label class="search"><svg class="icon"><use href="#i-search"/></svg>
+        <span class="sr-only">Transkripte durchsuchen</span>
+        <input type="search" id="historySearch" placeholder="Transkripte durchsuchen">
+      </label>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view list-view" id="view-profiles" aria-label="Profile" hidden>
+      <div class="nav-row">
+        <h1 class="large-title">Profile</h1>
+        <button class="btn-plain" id="addProfileBtn" aria-label="Neues Profil"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </div>
+      <ul class="grouped" id="profileList"></ul>
+      <p class="footer-note">Korrekturen werden als persönliche Beispiele gespeichert. So erkennt SignPath Gebärden, die eine Person anders ausführt.</p>
+    </section>
+
+    <!-- Einstellungen -->
+    <section class="view list-view" id="view-settings" aria-label="Einstellungen" hidden>
+      <h1 class="large-title">Einstellungen</h1>
+      <h2 class="section-title">Erkennung</h2>
+      <ul class="grouped">
+        <li><label class="cell"><span class="grow">Wahrscheinlichkeiten anzeigen</span>
+          <input type="checkbox" class="switch" id="showProb"></label></li>
+        <li><label class="cell"><span class="grow">Merkmale bei Alternativen zeigen</span>
+          <input type="checkbox" class="switch" id="showFeatures" checked></label></li>
+      </ul>
+      <h2 class="section-title">Datenbasis</h2>
+      <ul class="grouped">
+        <li><div class="cell"><span class="grow">Gebärden</span><span class="value" id="signCount">–</span></div></li>
+        <li><a class="cell link" href="https://www.ledasila.at" target="_blank" rel="noopener">LedaSila öffnen</a></li>
+      </ul>
+      <p class="footer-note">Gebärdendaten: LedaSila, Zentrum für Gebärdensprache und Hörbehindertenkommunikation, Universität Klagenfurt (Creative Commons).</p>
+      <h2 class="section-title">Datenschutz</h2>
+      <ul class="grouped">
+        <li><div class="cell"><span class="grow">Videos werden nur auf diesem Gerät verarbeitet und nicht gespeichert.</span></div></li>
+      </ul>
+      <h2 class="section-title">Daten</h2>
+      <ul class="grouped">
+        <li><button class="cell" id="resetData" style="color:var(--red)">Verlauf und Profile löschen</button></li>
+      </ul>
+    </section>
+
+    <nav class="tabbar" role="tablist" aria-label="Bereiche">
+      <button class="tab" role="tab" data-tab="translate" aria-selected="true" aria-controls="view-translate"><svg class="icon"><use href="#i-video"/></svg>Übersetzen</button>
+      <button class="tab" role="tab" data-tab="history" aria-selected="false" aria-controls="view-history"><svg class="icon"><use href="#i-clock"/></svg>Verlauf</button>
+      <button class="tab" role="tab" data-tab="profiles" aria-selected="false" aria-controls="view-profiles"><svg class="icon"><use href="#i-people"/></svg>Profile</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false" aria-controls="view-settings"><svg class="icon"><use href="#i-sliders"/></svg>Einstellungen</button>
+    </nav>
+
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="btn-plain bold" id="sheetDone">Fertig</button></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="video/*" hidden>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SignPath – Austrian Sign Language to text, on-device</title>
+  <meta name="description" content="SignPath turns Austrian Sign Language (ÖGS) into German text in near real time, entirely in the browser. Research prototype built on the LedaSila lexicon and MediaPipe.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="SignPath – Austrian Sign Language to text, on-device">
+  <meta property="og:description" content="Near real-time ÖGS recognition in the browser: hand landmarks, linguistic features from the LedaSila lexicon, ranked readings with probabilities, and signer profiles that learn.">
+  <meta property="og:image" content="app/icons/icon-512.png">
+  <link rel="icon" href="app/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+  <style>
+    /* Tokens wie web/css/app.css (Skill apple-design), hier nur die benötigten */
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --bg-2: #f2f2f7;
+      --bg-cell: #ffffff;
+      --label: #000000;
+      --label-2: rgba(60, 60, 67, 0.78);
+      --separator: rgba(60, 60, 67, 0.29);
+      --fill-2: rgba(120, 120, 128, 0.12);
+      --accent-fill: #0071ec;
+      --accent-text: #0062ce;
+      --orange-text: #b25000;
+      --green-text: #1e7c35;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --hero-1: #e8f1fd;
+      --hero-2: #ffffff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --bg-2: #000000;
+        --bg-cell: #1c1c1e;
+        --label: #ffffff;
+        --label-2: rgba(235, 235, 245, 0.72);
+        --separator: rgba(84, 84, 88, 0.65);
+        --fill-2: rgba(120, 120, 128, 0.24);
+        --accent-fill: #0a6ad6;
+        --accent-text: #3f9eff;
+        --orange-text: #ffb340;
+        --green-text: #4cd964;
+        --hero-1: #0b1d33;
+        --hero-2: #000000;
+        --shadow: none;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      color: var(--label);
+      background: var(--bg-2);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-text); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Kopf ---------- */
+    header.top {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border-bottom: 0.5px solid var(--separator);
+    }
+    header.top .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; color: var(--label); }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    header nav { margin-left: auto; display: flex; gap: 4px; }
+    header nav a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+      color: var(--label); text-decoration: none; font-size: 0.9375rem; border-radius: var(--radius-pill);
+    }
+    header nav a:hover { background: var(--fill-2); }
+    @media (max-width: 640px) { header nav a.opt { display: none; } }
+
+    /* ---------- Hero ---------- */
+    .hero { background: linear-gradient(180deg, var(--hero-1), var(--hero-2)); padding: 72px 0 56px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+    .eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 12px; }
+    h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 20px; font-weight: 700; }
+    .lead { font-size: 1.25rem; color: var(--label-2); margin: 0 0 28px; max-width: 34em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill);
+      font-size: 1.0625rem; font-weight: 600; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent-fill); color: #ffffff; }
+    .btn-secondary { background: var(--fill-2); color: var(--label); }
+    .btn svg { width: 20px; height: 20px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding: 0; list-style: none; }
+    .facts li { font-size: 0.875rem; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--bg-cell); border: 0.5px solid var(--separator); }
+
+    /* ---------- Telefon mit Live-Demo ---------- */
+    .phone {
+      justify-self: center; width: 330px; max-width: 100%; aspect-ratio: 9 / 19;
+      border-radius: 48px; padding: 10px; background: #1c1c1e;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px rgba(0, 0, 0, 0.25);
+    }
+    .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 38px; background: #000; display: block; }
+    .phone-note { text-align: center; font-size: 0.8125rem; color: var(--label-2); margin-top: 12px; }
+    @media (max-width: 900px) { .phone-col { display: none; } }
+
+    /* ---------- Abschnitte ---------- */
+    section { padding: 72px 0; }
+    section.alt { background: var(--bg); }
+    h2 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 12px; }
+    .sub { color: var(--label-2); font-size: 1.125rem; margin: 0 0 40px; max-width: 42em; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card {
+      background: var(--bg-cell); border-radius: var(--radius-lg); padding: 24px;
+      border: 0.5px solid var(--separator); box-shadow: var(--shadow);
+    }
+    section.alt .card { background: var(--bg-2); box-shadow: none; }
+    @media (prefers-color-scheme: dark) { section.alt .card { background: var(--bg-cell); } }
+    .card h3 { margin: 12px 0 6px; font-size: 1.125rem; }
+    .card p { margin: 0; color: var(--label-2); font-size: 0.9875rem; }
+    .icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-fill); color: #fff; }
+    .icon.orange { background: #c25400; }
+    .icon svg { width: 22px; height: 22px; }
+
+    .steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 0; list-style: none; margin: 0; }
+    .steps li { counter-increment: step; background: var(--bg-cell); border-radius: var(--radius-lg); padding: 24px; border: 0.5px solid var(--separator); box-shadow: var(--shadow); }
+    .steps li::before {
+      content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--fill-2); color: var(--label); font-weight: 700; margin-bottom: 12px;
+    }
+    .steps h3 { margin: 0 0 6px; font-size: 1.0625rem; }
+    .steps p { margin: 0; color: var(--label-2); font-size: 0.9375rem; }
+    code { font-family: var(--font-mono); font-size: 0.875em; background: var(--fill-2); padding: 1px 6px; border-radius: 6px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--bg-cell); border-radius: var(--radius-md); overflow: hidden; border: 0.5px solid var(--separator); }
+    th, td { text-align: left; padding: 14px 16px; border-bottom: 0.5px solid var(--separator); font-size: 0.9875rem; }
+    th { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--label-2); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    td.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+    .note { font-size: 0.9375rem; color: var(--label-2); margin-top: 16px; }
+    .callout {
+      display: flex; gap: 12px; align-items: flex-start; margin-top: 24px; padding: 16px 20px;
+      border-radius: var(--radius-md); background: var(--bg-cell); border: 0.5px solid var(--separator);
+    }
+    .callout svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--green-text); }
+    .callout p { margin: 0; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    ul.plain { margin: 0; padding-left: 1.2em; color: var(--label-2); }
+    ul.plain li { margin: 6px 0; }
+    ul.plain strong { color: var(--label); }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--fill-2); margin-left: 6px; vertical-align: 2px; }
+
+    footer { padding: 40px 0 56px; color: var(--label-2); font-size: 0.875rem; border-top: 0.5px solid var(--separator); background: var(--bg); }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; }
+    footer p { margin: 0; max-width: 46em; }
+
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    @media (prefers-reduced-transparency: reduce) { header.top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 20V12M12 20V5M19 20v-6"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="app/icons/icon-192.png" alt="" width="28" height="28">SignPath</a>
+      <nav aria-label="Sections">
+        <a class="opt" href="#how">How it works</a>
+        <a class="opt" href="#results">Results</a>
+        <a class="opt" href="#roadmap">Roadmap</a>
+        <a href="https://github.com/raphaelbecherer/SignPath">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Research prototype</p>
+          <h1>Austrian Sign Language to text, right on the device.</h1>
+          <p class="lead">SignPath watches a signer through the phone camera and turns Austrian Sign Language (ÖGS) into German text in near real time. Every reading comes with a probability, alternatives are one tap away, and it learns from each signer’s corrections. No video ever leaves the device.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="app/"><svg aria-hidden="true"><use href="#i-play"/></svg>Try the Live Demo</a>
+            <a class="btn btn-secondary" href="https://github.com/raphaelbecherer/SignPath"><svg aria-hidden="true"><use href="#i-code"/></svg>View the Code</a>
+          </div>
+          <ul class="facts" aria-label="Key facts">
+            <li>2,775 signs from Upper Austria</li>
+            <li>Runs in the browser, incl. iPhone</li>
+            <li>No server, no upload</li>
+          </ul>
+        </div>
+        <div class="phone-col">
+          <div class="phone">
+            <iframe src="app/" title="SignPath live demo" allow="camera" loading="lazy"></iframe>
+          </div>
+          <p class="phone-note">The real app, running live. The demo uses a 17-sign sample.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="alt">
+      <div class="wrap">
+        <h2>Why this matters</h2>
+        <p class="sub">Around 10,000 Deaf people in Austria use ÖGS, and qualified interpreters are scarce. Automatic recognition for regional sign languages barely exists, because large labelled video datasets do not. SignPath takes a different route: instead of training a model on thousands of videos, it searches a linguistic lexicon.</p>
+        <div class="grid">
+          <div class="card">
+            <div class="icon"><svg aria-hidden="true"><use href="#i-lock"/></svg></div>
+            <h3>Private by design</h3>
+            <p>Hand and body tracking runs locally with MediaPipe. Only abstract features are compared, never images.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg aria-hidden="true"><use href="#i-chart"/></svg></div>
+            <h3>Honest about uncertainty</h3>
+            <p>Each word shows how likely it is. Uncertain words are marked, and a tap lists the next-best readings for the word or the whole sentence.</p>
+          </div>
+          <div class="card">
+            <div class="icon orange"><svg aria-hidden="true"><use href="#i-person"/></svg></div>
+            <h3>Adapts to the signer</h3>
+            <p>Signer profiles store corrections. If someone signs a word their own way, the next transcription takes it into account.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg aria-hidden="true"><use href="#i-phone"/></svg></div>
+            <h3>No install needed</h3>
+            <p>A web app that works in Safari on the iPhone and can be added to the home screen like a native app.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="sub">A two-stage search. Stage 1, shown here, matches what the camera measures against how the lexicon describes each sign. Stage 2 will compare motion directly against the reference videos.</p>
+        <ol class="steps">
+          <li>
+            <h3>Track</h3>
+            <p>MediaPipe finds 21 3D points per hand plus face and shoulders, about 25 times per second.</p>
+          </li>
+          <li>
+            <h3>Segment</h3>
+            <p>Pauses and holds split the stream into individual signs.</p>
+          </li>
+          <li>
+            <h3>Describe</h3>
+            <p>Each sign becomes features: which fingers are extended, spread, location from forehead to hip, palm and finger direction, movement.</p>
+          </li>
+          <li>
+            <h3>Search</h3>
+            <p>The same features are parsed from the <a href="https://www.ledasila.at">LedaSila</a> lexicon. A graded similarity ranks all candidates and turns scores into probabilities.</p>
+          </li>
+          <li>
+            <h3>Compose</h3>
+            <p>A beam search builds the most likely sentence and keeps alternative readings ready.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="results" class="alt">
+      <div class="wrap">
+        <h2>Where it stands</h2>
+        <p class="sub">Measured, not guessed. The table shows how often the correct sign is ranked first or in the top five among the 621 signs that the lexicon describes in detail.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Feature set</th><th scope="col">Ideal measurement<br>1st / top 5</th><th scope="col">30 lexicon videos<br>1st / top 5</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Coarse (4 hand shapes, 5 locations)</td><td class="num">8 % / 22 %</td><td class="num">3 % / 7 %</td></tr>
+              <tr><td>Fine (finger vectors, height levels, 3D directions)</td><td class="num">28 % / 51 %</td><td class="num">3 % / 10 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">“Ideal” assumes the camera measures exactly what the lexicon describes; it is the ceiling of static descriptions. The reference videos are only 352 × 288 pixels, so hands are about 40 pixels tall, and closed fingers are hard to read. 30 videos is a small sample: each video is worth about 3 percentage points.</p>
+        <div class="callout">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <p><strong>First live test on an iPhone:</strong> “Hallo” is recognized, and a fist and a flat hand produce different results. The phone camera’s sharper image seems to help with hand shapes, but that is a first impression, not a measurement. A systematic test with live signers is next.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <h2>Data and next steps</h2>
+        <p class="sub">The hardest problem is not the model but the data.</p>
+        <div class="two">
+          <div class="card">
+            <h3>The lexicon</h3>
+            <ul class="plain">
+              <li><strong>2,775 signs</strong> used in Upper Austria, from LedaSila (University of Klagenfurt).</li>
+              <li><strong>621</strong> of them have a structured phonological description; the rest only a word and a video.</li>
+              <li>The full dataset is not redistributed here until the license terms are confirmed with the publisher. The demo uses a 17-sign sample.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Roadmap</h3>
+            <ul class="plain">
+              <li><strong>Sign phases:</strong> compare start and end hand shapes separately; detect repetition and circles.</li>
+              <li><strong>Stage 2:</strong> pose sequences from the reference videos, to cover the 2,150 signs without a description. <span class="tag">needs license</span></li>
+              <li><strong>Live evaluation</strong> with Deaf signers, and a language model to rerank sentence readings.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap">
+        <h2>Built with</h2>
+        <p class="sub">Plain HTML, CSS and JavaScript modules with no build step, MediaPipe Tasks Vision for tracking, Python and SQLite for the lexicon pipeline, and Node’s test runner. The project was designed and built together with <a href="https://claude.com/claude-code">Claude Code</a>.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/raphaelbecherer/SignPath"><svg aria-hidden="true"><use href="#i-code"/></svg>Read the Source</a>
+          <a class="btn btn-secondary" href="https://github.com/raphaelbecherer/SignPath/blob/main/docs/KONZEPT.md">Read the Concept (German)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>SignPath is a non-commercial research prototype by <a href="https://github.com/raphaelbecherer">raphaelbecherer</a>, released under the <a href="https://github.com/raphaelbecherer/SignPath/blob/main/LICENSE">MIT License</a>. The app interface is in German.</p>
+      <p>Sign data: <a href="https://www.ledasila.at">LedaSila</a>, Zentrum für Gebärdensprache und Hörbehindertenkommunikation, Universität Klagenfurt (Creative Commons). Tracking: MediaPipe (Google, Apache 2.0).</p>
+    </div>
+  </footer>
+</body>
+</html>
