@@ -1,0 +1,473 @@
+{
+ "quelle": "LedaSila (ZGH, Universität Klagenfurt), Creative Commons",
+ "gebaerden": [
+  {
+   "sid": 2000,
+   "semantik": "Aufhören!",
+   "art": "asymmetrisch",
+   "regionen": [
+    "Kärnten"
+   ],
+   "wortfelder": [
+    "Kommunikation",
+    "Tätigkeit"
+   ],
+   "mundbild": "",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Faust",
+     "Flachhand"
+    ],
+    "ort": [
+     "Bauch",
+     "Hand",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "nach unten"
+    ]
+   }
+  },
+  {
+   "sid": 3597,
+   "semantik": "Hallo!",
+   "art": "einhändig",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Kommunikation",
+    "Anrede/Gruß"
+   ],
+   "mundbild": "hallo",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 1,
+    "handform": [
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Kopf"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": []
+   }
+  },
+  {
+   "sid": 3598,
+   "semantik": "der Handball",
+   "art": "symmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Freizeit/Sport"
+   ],
+   "mundbild": "handball",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Bauch"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": [
+     "nach unten"
+    ]
+   }
+  },
+  {
+   "sid": 3599,
+   "semantik": "der Handschuh",
+   "art": "asymmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Kleidung/Mode/Schmuck"
+   ],
+   "mundbild": "handschuh",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Flachhand"
+    ],
+    "ort": [
+     "Hand",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "nach unten"
+    ]
+   }
+  },
+  {
+   "sid": 3600,
+   "semantik": "hart",
+   "art": "asymmetrisch",
+   "regionen": [
+    "Kärnten",
+    "Steiermark",
+    "Wien"
+   ],
+   "wortfelder": [
+    "Eigenschaft"
+   ],
+   "mundbild": "hart",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Faust"
+    ],
+    "ort": [
+     "Bauch",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": [
+     "nach unten"
+    ]
+   }
+  },
+  {
+   "sid": 3601,
+   "semantik": "hassen, der Hass",
+   "art": "symmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Gefühle"
+   ],
+   "mundbild": "hass",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "kontralateral"
+    ]
+   }
+  },
+  {
+   "sid": 3602,
+   "semantik": "der Haufen",
+   "art": "symmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Maße/Menge"
+   ],
+   "mundbild": "",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Bauch",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": [
+     "ipsilateral"
+    ]
+   }
+  },
+  {
+   "sid": 3603,
+   "semantik": "die Hauptschule",
+   "art": "symmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Schule/Universität"
+   ],
+   "mundbild": "hauptschule",
+   "hatPhasen": false,
+   "coarse": {
+    "haende": 2,
+    "handform": [],
+    "ort": [],
+    "bewegung": [],
+    "richtung": []
+   }
+  },
+  {
+   "sid": 3604,
+   "semantik": "die Hauptstadt",
+   "art": "zusammengesetzt",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Geografie/Länder",
+    "Städte/Orte"
+   ],
+   "mundbild": "hauptstadt",
+   "hatPhasen": false,
+   "coarse": {
+    "haende": null,
+    "handform": [],
+    "ort": [],
+    "bewegung": [],
+    "richtung": []
+   }
+  },
+  {
+   "sid": 3605,
+   "semantik": "das Haus",
+   "art": "symmetrisch",
+   "regionen": [
+    "Steiermark",
+    "Tirol",
+    "Vorarlberg",
+    "Wien"
+   ],
+   "wortfelder": [
+    "Gebäude/Bauwerk",
+    "Haus/Wohnen"
+   ],
+   "mundbild": "haus",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Flachhand"
+    ],
+    "ort": [
+     "Kopf",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": [
+     "nach unten"
+    ]
+   }
+  },
+  {
+   "sid": 3607,
+   "semantik": "heiß",
+   "art": "einhändig",
+   "regionen": [
+    "ÖGS",
+    "Steiermark",
+    "Wien"
+   ],
+   "wortfelder": [
+    "Essen/Trinken",
+    "Wetter/Naturereignisse/Natur",
+    "Eigenschaft"
+   ],
+   "mundbild": "heiss",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 1,
+    "handform": [
+     "Faust",
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Kopf",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "ipsilateral"
+    ]
+   }
+  },
+  {
+   "sid": 3608,
+   "semantik": "heiß",
+   "art": "einhändig",
+   "regionen": [
+    "Kärnten",
+    "Tirol",
+    "Wien"
+   ],
+   "wortfelder": [
+    "Essen/Trinken",
+    "Wetter/Naturereignisse/Natur",
+    "Eigenschaft"
+   ],
+   "mundbild": "heiss",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 1,
+    "handform": [
+     "Fünffingerhand"
+    ],
+    "ort": [
+     "Kopf",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "bogenförmig"
+    ],
+    "richtung": [
+     "ipsilateral"
+    ]
+   }
+  },
+  {
+   "sid": 3609,
+   "semantik": "helfen (dir)",
+   "art": "symmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Tätigkeit"
+   ],
+   "mundbild": "helf",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Flachhand"
+    ],
+    "ort": [
+     "Bauch",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "nach oben"
+    ]
+   }
+  },
+  {
+   "sid": 3612,
+   "semantik": "hilfsbereit",
+   "art": "zusammengesetzt",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Eigenschaft"
+   ],
+   "mundbild": "hilfsbereit",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": null,
+    "handform": [
+     "Flachhand"
+    ],
+    "ort": [],
+    "bewegung": [],
+    "richtung": []
+   }
+  },
+  {
+   "sid": 10000,
+   "semantik": "aufheben, aufbewahren",
+   "art": "asymmetrisch",
+   "regionen": [
+    "Wien"
+   ],
+   "wortfelder": [
+    "Tätigkeit"
+   ],
+   "mundbild": "aufbewahren",
+   "hatPhasen": true,
+   "coarse": {
+    "haende": 2,
+    "handform": [
+     "Flachhand"
+    ],
+    "ort": [
+     "Hand",
+     "Oberkörper"
+    ],
+    "bewegung": [
+     "geradlinig"
+    ],
+    "richtung": [
+     "vom Körper weg"
+    ]
+   }
+  },
+  {
+   "sid": 15000,
+   "semantik": "die Mathematik",
+   "art": "symmetrisch",
+   "regionen": [
+    "Kärnten",
+    "Salzburg",
+    "Steiermark"
+   ],
+   "wortfelder": [
+    "Schule/Universität",
+    "Mathematik"
+   ],
+   "mundbild": "mathematik",
+   "hatPhasen": false,
+   "coarse": {
+    "haende": 2,
+    "handform": [],
+    "ort": [],
+    "bewegung": [],
+    "richtung": []
+   }
+  },
+  {
+   "sid": 20000,
+   "semantik": "vorwerfen, der Vorwurf",
+   "art": "einhändig",
+   "regionen": [
+    "Tirol"
+   ],
+   "wortfelder": [
+    "Tätigkeit"
+   ],
+   "mundbild": "vowvow",
+   "hatPhasen": false,
+   "coarse": {
+    "haende": 1,
+    "handform": [],
+    "ort": [],
+    "bewegung": [],
+    "richtung": []
+   }
+  }
+ ]
+}

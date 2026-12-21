@@ -1,0 +1,30 @@
+# XcodeGen-Projektbeschreibung. Auf dem Mac: `brew install xcodegen`, dann im Ordner app/: `xcodegen`
+name: SignPath
+options:
+  bundleIdPrefix: at.signpath
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"          # Swift-5-Modus: Grundgerüst ohne strikte Concurrency-Prüfung
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SignPath:
+    type: application
+    platform: iOS
+    sources: [SignPath]
+    info:
+      path: SignPath/Info.plist
+      properties:
+        CFBundleDisplayName: SignPath
+        CFBundleDevelopmentRegion: de
+        NSCameraUsageDescription: "SignPath braucht die Kamera, um Gebärden zu erkennen. Das Video bleibt auf diesem Gerät."
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.signpath.app
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO

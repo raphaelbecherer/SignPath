@@ -1,0 +1,4 @@
+skill version: v1.2.3 / commit eb3fb3a (geprüft 2026-12-19)
+Quelle: https://github.com/dickwu/apple-design-skill (MIT). Nicht im Repo enthalten.
+Einrichten: Repo an diesem Commit klonen und SKILL.md, references/, assets/, LICENSE, NOTICE.md
+und scripts/contrast.mjs in diesen Ordner kopieren.

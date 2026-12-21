@@ -1,0 +1,15 @@
+data/
+__pycache__/
+*.sqlite
+.DS_Store
+web/testdata/
+node_modules/
+
+# LedaSila-Gesamtdaten: Lizenz noch nicht mit dem ZGH geklärt, daher nicht öffentlich.
+# Lokal erzeugen mit scraper/ledasila_scrape.py + scraper/export_web.py.
+web/data/signs.json
+
+# Kopie des Skills apple-design (enthält Texte aus Apples HIG). Bezugsquelle steht in SOURCE.txt.
+.claude/skills/apple-design/*
+!.claude/skills/apple-design/SOURCE.txt
+.claude/settings.local.json
