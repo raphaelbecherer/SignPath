@@ -37,6 +37,9 @@ export async function loadModels() {
   return models;
 }
 
+/** Letzter an MediaPipe übergebener Zeitstempel (gemeinsam für alle Tracker). */
+let mpClock = 0;
+
 export class Tracker {
   /**
    * @param {HTMLVideoElement} video
@@ -129,12 +132,24 @@ export class Tracker {
     if (!models || v.readyState < 2 || v.videoWidth === 0) return;
     if (ts <= this.lastTs) return;
     this.lastTs = ts;
+    // MediaPipe verlangt über alle Quellen hinweg streng steigende Zeitstempel
+    // (eine zweite Datei nach einer langen ersten würde sonst „zurück in der Zeit“ springen).
+    mpClock = Math.max(ts, mpClock + 1);
+    ts = mpClock;
 
     const h = models.hands.detectForVideo(v, ts);
     const p = models.pose.detectForVideo(v, ts);
     const pl = p.landmarks?.[0];
-    const pose = pl ? { nose: pl[0], lShoulder: pl[11], rShoulder: pl[12], lHip: pl[23], rHip: pl[24] } : null;
-    const hands = (h.landmarks ?? []).map((landmarks) => ({ landmarks }));
+    const pose = pl ? {
+      nose: pl[0], lEye: pl[2], rEye: pl[5], mouthL: pl[9], mouthR: pl[10],
+      lShoulder: pl[11], rShoulder: pl[12], lHip: pl[23], rHip: pl[24],
+    } : null;
+    // world: 3D-Punkte in Metern (für Handform und Ausrichtung); label: MediaPipe-Händigkeit
+    const hands = (h.landmarks ?? []).map((landmarks, i) => ({
+      landmarks,
+      world: h.worldLandmarks?.[i],
+      label: (h.handednesses ?? h.handedness)?.[i]?.[0]?.categoryName,
+    }));
 
     this.draw(hands, pose);
     this.onFrame({ t: ts, hands, pose });

@@ -43,6 +43,18 @@ def ort_gruppe(wert: str) -> str:
     return "neutral"
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fine_features import direction, handform_vector, ort_value  # noqa: E402
+
+
+def _uniq(items):
+    out = []
+    for it in items:
+        if it is not None and it not in out:
+            out.append(it)
+    return out
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     db = sqlite3.connect(ROOT / "data" / "signpath.sqlite")
@@ -76,6 +88,12 @@ def main() -> None:
             "mundbild": next((n["wert"] for n in nm if n["art"] == "Mundbild"), ""),
             "hatPhasen": bool(feats),
             "coarse": coarse,
+            "fine": {
+                "hf": _uniq(handform_vector(w) for w in werte("Handform")),
+                "ort": _uniq(ort_value(w) for w in werte("Ausführungsstelle")),
+                "palm": _uniq(direction(w) for w in werte("Handflächenorientierung")),
+                "finger": _uniq(direction(w) for w in werte("Fingeransatzrichtung")),
+            },
         })
     target = ROOT / "web" / "data" / "signs.json"
     target.parent.mkdir(parents=True, exist_ok=True)

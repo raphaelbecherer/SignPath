@@ -1,6 +1,8 @@
 // Stufe-1-Suche: grobe Merkmale aus der Kamera → Kandidaten mit Wahrscheinlichkeit.
 // Rein (ohne DOM), in Node testbar.
 
+import { handSim, ortSim, dirSim } from './fine.js';
+
 /** Gewichte je Merkmal (Vorschlag, wird an Testvideos kalibriert). */
 export const WEIGHTS = { handform: 3, ort: 2, haende: 1.5, bewegung: 1 };
 /** Anteil des Gewichts, wenn LedaSila für das Merkmal nichts angibt (neutral statt Ausschluss). */
@@ -19,6 +21,39 @@ const TEMPERATURE = 8;
  * @param {{coarse:object}} sign
  */
 export function matchScore(query, sign) {
+  if (query.fine && sign.fine) return fineScore(query, sign);
+  return coarseScore(query, sign);
+}
+
+/** Gewichte der feinen Merkmale. Handform trennt am meisten und ist fast immer beschrieben. */
+export const FINE_WEIGHTS = { hf: 3, ort: 2, haende: 1.5, palm: 1.2, finger: 1, bewegung: 1 };
+
+const best = (list, f) => list.reduce((m, v) => Math.max(m, f(v)), 0);
+
+/** Feiner Vergleich: abgestufte Ähnlichkeiten statt gleicher Kategorie. */
+function fineScore(query, sign) {
+  const q = query.fine;
+  const s = sign.fine;
+  const parts = {
+    hf: q.hf && (s.hf.length ? best(s.hf, (v) => handSim(q.hf, v)) : UNKNOWN),
+    ort: q.ort != null ? (s.ort.length ? best(s.ort, (v) => ortSim(q.ort, v)) : UNKNOWN) : undefined,
+    palm: q.palm && (s.palm.length ? best(s.palm, (v) => dirSim(q.palm, v)) : UNKNOWN),
+    finger: q.finger && (s.finger.length ? best(s.finger, (v) => dirSim(q.finger, v)) : UNKNOWN),
+    haende: query.haende != null
+      ? (sign.coarse.haende == null ? UNKNOWN : sign.coarse.haende === query.haende ? 1 : 0) : undefined,
+    bewegung: query.bewegung != null ? coarseScore({ bewegung: query.bewegung }, sign) : undefined,
+  };
+  let got = 0;
+  let total = 0;
+  for (const [key, weight] of Object.entries(FINE_WEIGHTS)) {
+    if (parts[key] === undefined || parts[key] === null) continue;
+    got += weight * parts[key];
+    total += weight;
+  }
+  return total ? got / total : 0;
+}
+
+function coarseScore(query, sign) {
   const c = sign.coarse;
   let got = 0;
   let total = 0;

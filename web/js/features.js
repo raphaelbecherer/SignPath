@@ -1,4 +1,6 @@
-// Landmarks (MediaPipe) → grobe Merkmale je Frame und je Segment. Rein, in Node testbar.
+// Landmarks (MediaPipe) → grobe und feine Merkmale je Frame und je Segment. Rein, in Node testbar.
+
+import { toBody, measureHandshape, measureOrientation, locationLevel, median, meanDir } from './fine.js';
 //
 // Hand: 21 Punkte {x,y,z}, normiert auf das Bild (y nach unten).
 // Pose: {nose, lShoulder, rShoulder, lHip, rHip} oder null.
@@ -147,12 +149,29 @@ export function segmentFeatures(frames) {
   const handforms = [];
   const orte = [];
   const path = [];
+  const fine = { hf: [], ort: [], palm: [], finger: [], speed: [] };
   sorted.forEach((hands, i) => {
-    const hand = (hands[dom] ?? hands[0]).landmarks;
+    const domHand = hands[dom] ?? hands[0];
+    const hand = domHand.landmarks;
     const other = hands.length > 1 ? hands[dom === 0 ? 1 : 0].landmarks : null;
+    const pose = withHands[i].pose;
     handforms.push(classifyHandshape(hand));
-    orte.push(classifyLocation(hand, other, withHands[i].pose));
+    const ort = classifyLocation(hand, other, pose);
+    orte.push(ort);
     path.push(palmCenter(hand));
+    const prev = path.length > 1 ? path[path.length - 2] : null;
+    const speed = prev ? dist(prev, path[path.length - 1]) : 0;
+    if (domHand.world) {
+      fine.speed.push(speed);
+      // MediaPipe benennt die Hände für ein gespiegeltes Bild; unsere Bilder sind ungespiegelt.
+      const body = toBody(domHand.world, domHand.label !== 'Right');
+      fine.hf.push(measureHandshape(body));
+      const o = measureOrientation(body);
+      fine.palm.push(o.palm);
+      fine.finger.push(o.finger);
+    }
+    if (ort === 'Hand') fine.ort.push('Hand');
+    else if (pose?.lEye) fine.ort.push(locationLevel(palmCenter(hand), pose));
   });
   const pose = withHands.find((f) => f.pose)?.pose ?? null;
   const move = classifyMovement(path, bodyScale(pose, sorted[0][dom]?.landmarks ?? sorted[0][0].landmarks));
@@ -163,6 +182,30 @@ export function segmentFeatures(frames) {
     ort: mode(orte),
     bewegung: move.bewegung,
     richtung: move.richtung,
+    fine: summarizeFine(fine),
     frames: withHands.length,
   };
+}
+
+/** Feine Merkmale eines Segments: Median je Komponente, Richtungen gemittelt. */
+function summarizeFine(f) {
+  if (!f.hf.length && !f.ort.length) return undefined;
+  const out = {};
+  if (f.hf.length) {
+    // Handform und Ausrichtung im ruhigen Mittelteil messen: Am Anfang und Ende des Segments
+    // hebt bzw. senkt sich die Hand und ist oft locker geöffnet.
+    const n = f.hf.length;
+    const mid = [...Array(n).keys()].filter((i) => n < 6 || (i >= n * 0.2 && i <= n * 0.8));
+    const sp = median(mid.map((i) => f.speed[i]));
+    const steady = mid.filter((i) => f.speed[i] <= sp + 1e-9);
+    const use = steady.length >= 3 ? steady : mid;
+    out.hf = f.hf[0].map((_, k) => median(use.map((i) => f.hf[i][k])));
+    out.palm = meanDir(use.map((i) => f.palm[i]));
+    out.finger = meanDir(use.map((i) => f.finger[i]));
+  }
+  if (f.ort.length) {
+    const hand = f.ort.filter((o) => o === 'Hand').length;
+    out.ort = hand > f.ort.length / 2 ? 'Hand' : median(f.ort.filter((o) => o !== 'Hand'));
+  }
+  return out;
 }

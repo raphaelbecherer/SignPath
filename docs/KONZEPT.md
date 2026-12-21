@@ -167,3 +167,31 @@ Werkzeuge: `scraper/ledasila_scrape.py` (Parser → `data/signpath.sqlite`) und 
 - Nächste sinnvolle Schritte: feinere Merkmale (Handform genauer als 4 Gruppen, Ort genauer, Richtung,
   Wiederholung, Kontakt) und Stufe 2 (Posen-Sequenzen aus den Referenzvideos), die auch die
   ~2.150 Gebärden ohne Beschreibung erkennbar machen würde.
+
+## 7c. Feine Merkmale (2026-12-21)
+
+Statt 4 grober Gruppen werden die LedaSila-Beschreibungen in Zahlen übersetzt (`scraper/fine_features.py`)
+und dieselben Größen aus den 3D-Handpunkten von MediaPipe gemessen (`web/js/fine.js`):
+
+- **Handform** als Vektor [ZF, MF, RF, KF, Daumen, Spreizung, Spitzgriff] (für 622 von 623 beschriebenen Gebärden)
+- **Ort** als Höhenstufe 0 (Stirn) … 10 (Hüfte) oder „an der Hand“ (154 Gebärden)
+- **Handflächenorientierung** und **Fingeransatzrichtung** als Richtungsvektoren (152 Gebärden)
+- Verglichen wird abgestuft (ähnlich = teilweise passend), nicht nur gleich/ungleich.
+- Handform und Ausrichtung werden im ruhigen Mittelteil eines Segments gemessen, nicht beim Heben/Senken.
+
+**Messung** (Platz der richtigen Gebärde unter 621):
+
+| | ideal gemessen | 30 LedaSila-Videos |
+|---|---|---|
+| grob, Platz 1 / Top 5 | 8 % / 22 % | 3 % / 7 % (Median Platz 139) |
+| fein, Platz 1 / Top 5 | 28 % / 51 % | 3 % / 10 % (Median Platz 109) |
+
+- „Ideal“ = die Kamera misst genau, was LedaSila beschreibt. Das ist die Obergrenze der statischen Beschreibungen.
+- Die Videos sind nur 352×288 Pixel groß; eingeschlagene und gebogene Finger sind dort schlecht zu erkennen.
+  Die Skalen sind an diesen 30 Videos kalibriert (eingeschlagene Finger lasen 0.55–0.69 statt 0; Daumen nicht messbar).
+- 30 Videos sind eine kleine Stichprobe: Jedes Video entspricht gut 3 Prozentpunkten.
+- Die iPhone-Kamera (720p, näher) dürfte die Handform besser treffen. Das ist noch nicht gemessen.
+- Werkzeug: `web/tools/eval.js` (Anleitung im Kopf der Datei). Testvideos liegen lokal in `web/testdata/eval/` (nicht im Repo).
+
+Nächste Hebel: Bewegungsablauf je Phase (Start- und Endhandform getrennt), Wiederholung/Kreis erkennen,
+und Stufe 2 (Posen-Sequenzen der Referenzvideos direkt vergleichen) statt nur statischer Beschreibungen.

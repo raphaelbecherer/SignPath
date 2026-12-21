@@ -149,3 +149,34 @@ test('Suche: Gebärden ohne Phasen verdrängen keine echten Treffer, außer sie 
   const prof = { corrections: [{ features: q, sid: 20000 }] };
   assert.ok(search(q, signs, { k: 100, profile: prof }).some((r) => r.sid === 20000), 'nach Korrektur wählbar');
 });
+
+import { handSim, ortSim, dirSim, locationLevel } from '../js/fine.js';
+
+test('Fein: Handform-Ähnlichkeit trennt Faust und Flachhand, verzeiht kleine Abweichungen', () => {
+  const flach = [1, 1, 1, 1, 0.5, 0, 0];
+  const faust = [0, 0, 0, 0, 0.5, 0, 0];
+  const zf = [1, 0, 0, 0, 0.5, 0, 0];
+  assert.equal(handSim(flach, flach), 1);
+  assert.equal(handSim(flach, faust), 0);
+  assert.ok(handSim(zf, faust) > handSim(zf, flach), 'Zeigefinger liegt näher an der Faust');
+  assert.ok(handSim([0.9, 1, 0.95, 1, 0.7, 0.1, 0], flach) > 0.8, 'Messrauschen kostet wenig');
+});
+
+test('Fein: Ort und Richtungen abgestuft', () => {
+  assert.ok(ortSim(3, 3) === 1 && ortSim(3, 4) > ortSim(3, 7));
+  assert.equal(ortSim('Hand', 'Hand'), 1);
+  assert.equal(dirSim([0, 0, 1], [0, 0, 1]), 1);
+  assert.equal(dirSim([0, 0, 1], [0, 0, -1]), 0);
+  const pose = { lEye: { y: 0.2 }, rEye: { y: 0.2 }, nose: { y: 0.25 }, mouthL: { y: 0.3 }, mouthR: { y: 0.3 },
+    lShoulder: { y: 0.45 }, rShoulder: { y: 0.45 }, lHip: { y: 0.85 }, rHip: { y: 0.85 } };
+  assert.ok(Math.abs(locationLevel({ y: 0.3 }, pose) - 3) < 1e-9, 'Mundhöhe = Stufe 3');
+  assert.ok(locationLevel({ y: 0.45 }, pose) === 6, 'Schulterhöhe = Stufe 6');
+});
+
+test('Fein: passende Handform schlägt bei feiner Abfrage die unpassende', () => {
+  const mk = (sid, hf) => ({ sid, semantik: String(sid), regionen: [], mundbild: '', hatPhasen: true,
+    coarse: { haende: 1, handform: [], ort: [], bewegung: [], richtung: [] }, fine: { hf: [hf], ort: [], palm: [], finger: [] } });
+  const pool = [mk(1, [1, 0, 0, 0, 0.5, 0, 0]), mk(2, [1, 1, 1, 1, 1, 1, 0]), mk(3, [0, 0, 0, 0, 0.5, 0, 0])];
+  const r = search({ haende: 1, fine: { hf: [0.95, 0.1, 0.05, 0.1, 0.6, 0, 0] } }, pool, { k: 3 });
+  assert.equal(r[0].sid, 1);
+});
