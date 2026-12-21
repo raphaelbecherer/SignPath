@@ -195,3 +195,6 @@ und dieselben Größen aus den 3D-Handpunkten von MediaPipe gemessen (`web/js/fi
 
 Nächste Hebel: Bewegungsablauf je Phase (Start- und Endhandform getrennt), Wiederholung/Kreis erkennen,
 und Stufe 2 (Posen-Sequenzen der Referenzvideos direkt vergleichen) statt nur statischer Beschreibungen.
+
+**Erster iPhone-Test (2026-12-21, Kamera live):** „Hallo“ wird erkannt; Faust und Flachhand ergeben verschiedene
+Ergebnisse. Die Handform-Unterscheidung funktioniert mit der iPhone-Kamera also grundsätzlich. Noch keine systematische Messung.
