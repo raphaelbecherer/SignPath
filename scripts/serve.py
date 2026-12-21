@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import os
+import time
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -43,7 +45,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, fmt, *args):
-        pass  # ruhig bleiben
+        # Nur mit SIGNPATH_LOG=1: Uhrzeit, Herkunft (lokal/Tunnel), Anfrage, Status. Keine IP-Adressen.
+        if os.environ.get("SIGNPATH_LOG") == "1":
+            via = "Tunnel" if self._via_tunnel() else "lokal"
+            print(f"{time.strftime('%H:%M:%S')} {via:6} {args[0] if args else ''} {args[1] if len(args) > 1 else ''}",
+                  flush=True)
 
 
 def main() -> None:
