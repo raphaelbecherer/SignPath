@@ -13,3 +13,6 @@ web/data/signs.json
 .claude/skills/apple-design/*
 !.claude/skills/apple-design/SOURCE.txt
 .claude/settings.local.json
+
+# Gebaute Projektseite (Branch gh-pages)
+_site/
